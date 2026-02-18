@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M&A Readiness & Risk Assessment</title>
+<meta property="og:title" content="M&A Readiness & Risk Assessment">
+<meta property="og:description" content="Is your company truly ready for M&A? Take the 5-minute diagnostic and get your personalised readiness report.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0d0e12;
+  --surface: #13151c;
+  --surface2: #1a1d27;
+  --border: rgba(255,255,255,0.07);
+  --gold: #c8a96e;
+  --gold2: #e8d4a0;
+  --red: #c0392b;
+  --amber: #e67e22;
+  --green: #27ae60;
+  --blue: #2980b9;
+  --text: #e8e4dc;
+  --muted: #7a7670;
+  --accent: #c8a96e;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'IBM Plex Mono',monospace;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* GRAIN */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:999;
+}
+
+/* GRID LINES */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(200,169,110,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,110,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;z-index:0;
+}
+
+.wrap{max-width:860px;margin:0 auto;padding:0 24px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+header{
+  padding:24px 0 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-weight:600;letter-spacing:0.08em;
+  color:var(--gold);
+}
+.header-tag{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);}
+
+/* ── SCREEN SYSTEM ── */
+.screen{display:none;}
+.screen.active{display:block;animation:rise 0.5s ease both;}
+@keyframes rise{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO ── */
+#s-home{padding:70px 0 60px;}
+.home-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:9px;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:28px;
+}
+.home-eyebrow::before{content:'';width:28px;height:1px;background:var(--gold);}
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(48px,8vw,88px);font-weight:700;
+  line-height:0.92;letter-spacing:-0.02em;
+  margin-bottom:28px;
+}
+h1 span{color:var(--gold);font-style:italic;}
+.home-desc{font-size:12px;line-height:1.9;color:var(--muted);max-width:520px;margin-bottom:48px;}
+
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);margin-bottom:48px;}
+.stat{padding:24px 20px;border-right:1px solid var(--border);text-align:center;}
+.stat:last-child{border-right:none;}
+.stat-n{
+  font-family:'Cormorant Garamond',serif;
+  font-size:42px;font-weight:700;color:var(--gold);display:block;
+}
+.stat-l{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block;}
+
+/* PATH SELECTION */
+.path-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:40px;}
+.path-card{
+  border:1px solid var(--border);padding:32px 28px;cursor:pointer;
+  transition:all 0.25s;background:var(--surface);position:relative;overflow:hidden;
+}
+.path-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(200,169,110,0.06),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.path-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+.path-card:hover::before{opacity:1;}
+.path-icon{font-size:32px;margin-bottom:16px;display:block;}
+.path-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:600;margin-bottom:8px;color:var(--text);
+}
+.path-desc{font-size:10px;line-height:1.7;color:var(--muted);}
+.path-arrow{
+  position:absolute;bottom:20px;right:20px;
+  color:var(--gold);font-size:18px;opacity:0;
+  transition:all 0.2s;transform:translateX(-8px);
+}
+.path-card:hover .path-arrow{opacity:1;transform:translateX(0);}
+
+/* ── PROFILE SCREEN ── */
+#s-profile{padding:50px 0;}
+.screen-label{
+  font-size:9px;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;display:flex;align-items:center;gap:10px;
+}
+.screen-label::before{content:'';width:20px;height:1px;background:var(--gold);}
+.screen-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,4vw,44px);font-weight:700;
+  line-height:1.1;margin-bottom:36px;
+}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:32px;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);}
+.fg input,.fg select,.fg textarea{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);
+  background:var(--surface);border:1px solid var(--border);
+  padding:12px 14px;outline:none;transition:border-color 0.2s;width:100%;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--muted);opacity:0.5;}
+.fg select option{background:var(--surface);}
+.fg textarea{resize:vertical;min-height:70px;}
+
+/* ── SURVEY SCREEN ── */
+#s-survey{padding:50px 0;}
+.progress-wrap{margin-bottom:52px;}
+.prog-meta{display:flex;justify-content:space-between;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.prog-track{height:1px;background:var(--border);}
+.prog-fill{height:100%;background:var(--gold);transition:width 0.6s cubic-bezier(0.4,0,0.2,1);}
+
+.section-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+.q-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(20px,3vw,28px);font-weight:600;
+  line-height:1.3;margin-bottom:32px;padding-bottom:24px;
+  border-bottom:1px solid var(--border);
+}
+.q-subtitle{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6;}
+
+/* LIKERT */
+.likert-wrap{margin-bottom:8px;}
+.likert-labels{display:flex;justify-content:space-between;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.likert-row{display:flex;gap:8px;}
+.likert-btn{
+  flex:1;padding:14px 6px;border:1px solid var(--border);
+  background:var(--surface);cursor:pointer;font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--muted);text-align:center;
+  transition:all 0.2s;
+}
+.likert-btn:hover{border-color:var(--gold);color:var(--gold);}
+.likert-btn.sel{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:500;}
+
+/* CHOICE */
+.choice-list{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{
+  width:100%;text-align:left;padding:16px 20px;
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--text);display:flex;align-items:center;gap:16px;
+  transition:all 0.2s;line-height:1.5;
+}
+.choice-btn:hover{border-color:var(--gold);color:var(--gold);}
+.choice-btn.sel{background:var(--surface2);border-color:var(--gold);color:var(--gold);}
+.choice-letter{
+  min-width:22px;height:22px;border:1px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;letter-spacing:0.05em;flex-shrink:0;
+}
+
+.q-nav{margin-top:40px;display:flex;justify-content:space-between;align-items:center;}
+.btn-p{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:var(--bg);
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;
+  padding:15px 30px;border:none;cursor:pointer;transition:all 0.2s;
+}
+.btn-p:hover{background:var(--gold2);}
+.btn-p:disabled{opacity:0.3;cursor:not-allowed;}
+.btn-ghost2{
+  background:transparent;border:1px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  padding:14px 24px;cursor:pointer;color:var(--muted);transition:all 0.2s;
+}
+.btn-ghost2:hover{border-color:var(--text);color:var(--text);}
+
+/* ── REPORT SCREEN ── */
+#s-report{padding:50px 0 80px;}
+.report-header{
+  border:1px solid var(--border);padding:32px;
+  background:var(--surface);margin-bottom:28px;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;
+}
+.rh-left{}
+.report-eyebrow{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.report-company{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.1;}
+.report-meta{font-size:10px;color:var(--muted);margin-top:8px;}
+.rh-right{text-align:right;}
+
+/* OVERALL SCORE */
+.score-dial{
+  width:110px;height:110px;position:relative;margin:0 auto 8px auto;
+}
+.score-dial svg{width:100%;height:100%;}
+.score-num{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-big{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--gold);line-height:1;}
+.score-denom{font-size:9px;color:var(--muted);letter-spacing:0.1em;}
+.score-label{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);text-align:right;}
+.readiness-verdict{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:600;color:var(--gold);text-align:right;margin-top:4px;
+}
+
+/* DIMENSION BARS */
+.dims-section{margin-bottom:28px;}
+.dims-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:20px;}
+.dim-row{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.dim-name{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;width:180px;flex-shrink:0;color:var(--muted);}
+.dim-track{flex:1;height:6px;background:var(--surface2);position:relative;border-radius:1px;}
+.dim-fill{height:100%;border-radius:1px;transition:width 1s cubic-bezier(0.4,0,0.2,1);}
+.dim-score-label{font-size:10px;width:50px;text-align:right;flex-shrink:0;}
+
+/* RADAR */
+.radar-section{
+  border:1px solid var(--border);padding:28px;background:var(--surface);margin-bottom:28px;
+  display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:center;
+}
+.radar-canvas{width:240px;height:240px;flex-shrink:0;}
+.radar-legend{}
+.radar-legend-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:16px;}
+.legend-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.legend-text{font-size:10px;line-height:1.5;color:var(--muted);}
+.legend-text strong{color:var(--text);display:block;font-size:11px;margin-bottom:1px;}
+
+/* RISK FLAGS */
+.risks-section{margin-bottom:28px;}
+.risk-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.risk-card{
+  border:1px solid var(--border);padding:20px;background:var(--surface);
+  display:flex;gap:14px;align-items:flex-start;
+}
+.risk-card.high{border-left:3px solid var(--red);}
+.risk-card.med{border-left:3px solid var(--amber);}
+.risk-card.low{border-left:3px solid var(--green);}
+.risk-icon{font-size:18px;flex-shrink:0;margin-top:2px;}
+.risk-title{font-size:11px;font-weight:500;margin-bottom:4px;letter-spacing:0.05em;}
+.risk-desc{font-size:10px;color:var(--muted);line-height:1.6;}
+.risk-badge{
+  display:inline-block;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;
+  padding:2px 8px;border-radius:2px;margin-bottom:6px;
+}
+.risk-badge.high{background:rgba(192,57,43,0.15);color:var(--red);}
+.risk-badge.med{background:rgba(230,126,34,0.15);color:var(--amber);}
+.risk-badge.low{background:rgba(39,174,96,0.15);color:var(--green);}
+
+/* RECOMMENDATIONS */
+.recs-section{margin-bottom:28px;}
+.rec-list{display:flex;flex-direction:column;gap:10px;}
+.rec-item{
+  border:1px solid var(--border);padding:18px 20px;background:var(--surface);
+  display:flex;gap:16px;align-items:flex-start;
+}
+.rec-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:700;color:var(--gold);
+  flex-shrink:0;line-height:1;margin-top:2px;
+}
+.rec-text{font-size:11px;line-height:1.7;color:var(--muted);}
+.rec-text strong{color:var(--text);display:block;margin-bottom:3px;font-size:12px;}
+
+/* VERDICT BOX */
+.verdict-box{
+  background:linear-gradient(135deg,var(--surface2),var(--surface));
+  border:1px solid var(--gold);padding:32px;margin-bottom:28px;
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+}
+.verdict-left{}
+.verdict-label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.verdict-text{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,28px);font-weight:600;line-height:1.3;}
+.verdict-right{border-left:1px solid var(--border);padding-left:24px;}
+.verdict-timeline-label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.verdict-timeline{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--gold2);margin-bottom:12px;}
+.verdict-note{font-size:10px;color:var(--muted);line-height:1.7;}
+
+/* ACTION ROW */
+.action-bar{
+  border:1px solid var(--border);padding:24px;background:var(--surface);
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+}
+.action-bar-label{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-right:4px;}
+.act-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;
+  padding:11px 18px;cursor:pointer;transition:all 0.2s;border:1px solid var(--border);
+  background:transparent;color:var(--text);
+}
+.act-btn:hover{border-color:var(--gold);color:var(--gold);}
+.act-btn.primary{background:var(--gold);border-color:var(--gold);color:var(--bg);}
+.act-btn.primary:hover{background:var(--gold2);}
+.act-btn .ai{font-size:13px;}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-ov.hide{display:none;}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  max-width:520px;width:100%;padding:36px;position:relative;max-height:90vh;overflow-y:auto;
+}
+.modal-x{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;}
+.modal-x:hover{color:var(--text);}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin-bottom:8px;}
+.modal p{font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:20px;}
+
+/* SHARE CARD */
+#share-card{
+  width:100%;aspect-ratio:1.91;
+  background:linear-gradient(135deg,#0a0b0f 0%,#111420 50%,#0d0e12 100%);
+  padding:32px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;margin-bottom:20px;border:1px solid var(--border);
+}
+#share-card::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:280px;height:280px;border:2px solid rgba(200,169,110,0.1);border-radius:50%;
+}
+#share-card::after{
+  content:'';position:absolute;bottom:-40px;left:30%;
+  width:400px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,0.2),transparent);
+}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.sc-logo{font-family:'Cormorant Garamond',serif;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:0.08em;}
+.sc-score-wrap{text-align:right;}
+.sc-score{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;color:var(--gold);line-height:1;}
+.sc-score-label{font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);}
+.sc-mid{}
+.sc-company{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,3vw,26px);font-weight:700;color:white;margin-bottom:4px;}
+.sc-verdict{font-family:'Cormorant Garamond',serif;font-size:clamp(13px,2vw,17px);color:var(--gold);font-style:italic;}
+.sc-bot{display:flex;justify-content:space-between;align-items:flex-end;}
+.sc-bars{display:flex;gap:6px;align-items:flex-end;}
+.sc-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.sc-bar{width:24px;background:rgba(200,169,110,0.2);position:relative;border-radius:1px;}
+.sc-bar-fill{position:absolute;bottom:0;left:0;right:0;background:var(--gold);border-radius:1px;}
+.sc-bar-lbl{font-size:6px;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);text-align:center;}
+.sc-url{font-size:8px;letter-spacing:0.1em;color:rgba(255,255,255,0.2);}
+
+.share-btns{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--gold);color:var(--bg);font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:0.1em;padding:12px 22px;z-index:300;
+  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;
+}
+.toast.on{transform:translateX(-50%) translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .path-grid,.radar-section,.verdict-box,.risk-cards,.form-grid{grid-template-columns:1fr;}
+  .radar-section{text-align:center;}
+  .dim-name{width:120px;font-size:9px;}
+  .stat-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">M&A Readiness Index</div>
+    <div class="header-tag">Diagnostic Assessment · 2025</div>
+  </header>
+
+  <!-- ══ HOME ══ -->
+  <div id="s-home" class="screen active">
+    <div class="home-eyebrow">Corporate Finance Diagnostic</div>
+    <h1>M&A <span>Readiness</span><br>&amp; Risk<br>Assessment</h1>
+    <p class="home-desc">A rigorous 5-minute diagnostic for companies evaluating acquisitions or preparing for exit. Receive a personalised readiness score, risk flags, and actionable recommendations — free.</p>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-n">6</span><span class="stat-l">Readiness Dimensions</span></div>
+      <div class="stat"><span class="stat-n">24</span><span class="stat-l">Diagnostic Questions</span></div>
+      <div class="stat"><span class="stat-n">1</span><span class="stat-l">Page Report</span></div>
+    </div>
+
+    <p style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Select your M&A path:</p>
+    <div class="path-grid">
+      <div class="path-card" onclick="setPath('acquirer')">
+        <span class="path-icon">🎯</span>
+        <div class="path-title">We're Looking to Acquire</div>
+        <p class="path-desc">Assess your organisation's readiness to identify, evaluate, and successfully integrate acquisition targets.</p>
+        <span class="path-arrow">→</span>
+      </div>
+      <div class="path-card" onclick="setPath('exit')">
+        <span class="path-icon">🚀</span>
+        <div class="path-title">We're Planning an Exit</div>
+        <p class="path-desc">Evaluate how well-positioned your company is for a sale, merger, or strategic transaction from the sell-side.</p>
+        <span class="path-arrow">→</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PROFILE ══ -->
+  <div id="s-profile" class="screen">
+    <div class="screen-label">Step 1 of 3 — Company Profile</div>
+    <div class="screen-title">Tell us about<br>your organisation</div>
+    <div class="form-grid">
+      <div class="fg full"><label>Company Name *</label><input type="text" id="p-company" placeholder="Acme Holdings Ltd" required></div>
+      <div class="fg"><label>Industry / Sector</label>
+        <select id="p-industry">
+          <option value="">Select sector</option>
+          <option>Technology & Software</option>
+          <option>Financial Services</option>
+          <option>Healthcare & Life Sciences</option>
+          <option>Manufacturing & Industrials</option>
+          <option>Consumer & Retail</option>
+          <option>Energy & Resources</option>
+          <option>Real Estate</option>
+          <option>Professional Services</option>
+          <option>Media & Entertainment</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Annual Revenue</label>
+        <select id="p-revenue">
+          <option value="">Select range</option>
+          <option>Under $1M</option>
+          <option>$1M – $10M</option>
+          <option>$10M – $50M</option>
+          <option>$50M – $250M</option>
+          <option>$250M – $1B</option>
+          <option>Over $1B</option>
+        </select>
+      </div>
+      <div class="fg"><label>Company Stage</label>
+        <select id="p-stage">
+          <option value="">Select stage</option>
+          <option>Startup / Pre-revenue</option>
+          <option>Growth Stage</option>
+          <option>Established / Profitable</option>
+          <option>Mature / Market Leader</option>
+          <option>PE/VC-Backed</option>
+          <option>Listed / Public</option>
+        </select>
+      </div>
+      <div class="fg"><label>Your Name</label><input type="text" id="p-name" placeholder="Jane Smith"></div>
+      <div class="fg"><label>Your Role</label>
+        <select id="p-role">
+          <option value="">Select role</option>
+          <option>CEO / Founder</option>
+          <option>CFO</option>
+          <option>COO</option>
+          <option>Board Director</option>
+          <option>M&A / Corporate Development</option>
+          <option>Advisor / Banker</option>
+          <option>Investor</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg full"><label>Email (to receive your report)</label><input type="email" id="p-email" placeholder="jane@company.com"></div>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-p" onclick="startSurvey()"><span>Continue to Assessment</span><span style="font-size:16px;">→</span></button>
+      <span style="font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="startSurvey()">Skip profile</span>
+    </div>
+  </div>
+
+  <!-- ══ SURVEY ══ -->
+  <div id="s-survey" class="screen">
+    <div class="progress-wrap">
+      <div class="prog-meta">
+        <span id="prog-label">Section 1 of 6</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="section-badge" id="section-badge"></div>
+    <div class="q-title" id="q-title"></div>
+    <div id="q-body"></div>
+    <div class="q-nav">
+      <button class="btn-ghost2" id="q-prev" onclick="prevQ()" style="visibility:hidden">← Back</button>
+      <button class="btn-p" id="q-next" onclick="nextQ()" disabled><span id="q-next-label">Next</span><span style="font-size:16px;">→</span></button>
+    </div>
+  </div>
+
+  <!-- ══ REPORT ══ -->
+  <div id="s-report" class="screen"></div>
+
+</div><!-- /wrap -->
+
+<!-- SHARE MODAL -->
+<div class="modal-ov hide" id="share-modal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <h3>Share Your Report</h3>
+    <p>Screenshot the card below and post it, or use the share buttons to spread the word and invite peers to take the assessment.</p>
+    <div id="share-card">
+      <div class="sc-top">
+        <div class="sc-logo">M&A Readiness Index</div>
+        <div class="sc-score-wrap">
+          <div class="sc-score" id="sc-score-num">—</div>
+          <div class="sc-score-label">Readiness Score</div>
+        </div>
+      </div>
+      <div class="sc-mid">
+        <div class="sc-company" id="sc-company">Company Name</div>
+        <div class="sc-verdict" id="sc-verdict">Readiness Verdict</div>
+      </div>
+      <div class="sc-bot">
+        <div class="sc-bars" id="sc-bars"></div>
+        <div class="sc-url">ma-readiness-index.com</div>
+      </div>
+    </div>
+    <div class="share-btns">
+      <button class="act-btn primary" onclick="shareLinkedIn()"><span class="ai">in</span> LinkedIn</button>
+      <button class="act-btn" onclick="shareTwitter()"><span class="ai">𝕏</span> Twitter/X</button>
+      <button class="act-btn" onclick="shareFacebook()"><span class="ai">f</span> Facebook</button>
+      <button class="act-btn" onclick="copyShareText()"><span class="ai">📋</span> Copy Text</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+let PATH = 'acquirer'; // 'acquirer' | 'exit'
+let profile = {};
+let answers = {};   // { sectionIdx_qIdx: value }
+let dimScores = {}; // { dimKey: 0-100 }
+
+const QUIZ_URL = window.location.href;
+
+const DIMENSIONS = [
+  { key:'strategic',  label:'Strategic Clarity',      color:'#c8a96e' },
+  { key:'financial',  label:'Financial Readiness',     color:'#5dade2' },
+  { key:'legal',      label:'Legal & Compliance',      color:'#a9cce3' },
+  { key:'people',     label:'People & Culture',        color:'#a9dfbf' },
+  { key:'ops',        label:'Operational Maturity',    color:'#f9e79f' },
+  { key:'process',    label:'Process & Integration',   color:'#f0b27a' },
+];
+
+// Questions: each has dim, type ('likert'|'choice'), and scoring
+const Q_ACQUIRER = [
+  // STRATEGIC
+  { dim:'strategic', text:'We have a clearly defined M&A strategy with documented target criteria.', sub:'Include sector focus, deal size, and strategic rationale.', type:'likert' },
+  { dim:'strategic', text:'Our leadership team is fully aligned on why we want to acquire and what success looks like in 3–5 years.', type:'likert' },
+  { dim:'strategic', text:'We have actively mapped the competitive landscape and identified specific target companies.', type:'likert' },
+  { dim:'strategic', text:'What best describes your acquisition timeline?', type:'choice', opts:[
+    {t:'Actively pursuing — deal expected within 6 months', s:100},
+    {t:'In active preparation — 6–18 months', s:80},
+    {t:'Exploring — 18–36 months', s:50},
+    {t:'Early stage thinking — no fixed timeline', s:20}
+  ]},
+  // FINANCIAL
+  { dim:'financial', text:'We have confirmed acquisition financing or dry powder available for a transaction.', type:'likert' },
+  { dim:'financial', text:'Our internal finance team can produce clean, audited financials that withstand buyer due diligence.', type:'likert' },
+  { dim:'financial', text:'We have modelled deal economics, including synergies, integration costs, and post-deal returns.', type:'likert' },
+  { dim:'financial', text:'What is your approximate acquisition budget?', type:'choice', opts:[
+    {t:'Over $100M committed', s:100},
+    {t:'$10M – $100M available', s:85},
+    {t:'Under $10M or still fundraising', s:50},
+    {t:'No budget confirmed yet', s:15}
+  ]},
+  // LEGAL
+  { dim:'legal', text:'Our legal structure, IP ownership, and contracts are clean and well-documented.', type:'likert' },
+  { dim:'legal', text:'We have experienced M&A legal counsel identified or engaged.', type:'likert' },
+  { dim:'legal', text:'We understand the regulatory approvals (competition, sector-specific) likely required in our target market.', type:'likert' },
+  { dim:'legal', text:'How prepared is your due diligence infrastructure?', type:'choice', opts:[
+    {t:'Virtual data room ready with core documents', s:100},
+    {t:'Most documents organised — VDR not set up', s:70},
+    {t:'Documents exist but scattered — needs work', s:40},
+    {t:'We haven\'t started preparing', s:10}
+  ]},
+  // PEOPLE
+  { dim:'people', text:'Our senior leadership has prior M&A experience (as buyer or integration lead).', type:'likert' },
+  { dim:'people', text:'We have a plan to assess and retain key talent at the target company post-close.', type:'likert' },
+  { dim:'people', text:'Our organisational culture is adaptable and has successfully absorbed change before.', type:'likert' },
+  { dim:'people', text:'How would you describe your integration capability?', type:'choice', opts:[
+    {t:'We have a dedicated integration team or playbook', s:100},
+    {t:'We\'ve integrated before but informally', s:70},
+    {t:'No prior integration experience', s:35},
+    {t:'This would be our first transaction', s:15}
+  ]},
+  // OPS
+  { dim:'ops', text:'Our core business operations are stable, scalable, and not dependent on the founders/owners day-to-day.', type:'likert' },
+  { dim:'ops', text:'We have strong management information systems (ERP, CRM, reporting dashboards) that could absorb a target.', type:'likert' },
+  { dim:'ops', text:'Our supply chain, IT infrastructure, and key vendor contracts are secure and transferable.', type:'likert' },
+  { dim:'ops', text:'How would you rate your current operational bandwidth for an M&A process?', type:'choice', opts:[
+    {t:'High — we have dedicated capacity', s:100},
+    {t:'Moderate — we can run deals alongside operations', s:70},
+    {t:'Stretched — management bandwidth is a concern', s:35},
+    {t:'Low — day-to-day operations consume all capacity', s:10}
+  ]},
+  // PROCESS
+  { dim:'process', text:'We have engaged (or are ready to engage) M&A advisors, investment bankers, or a corporate development team.', type:'likert' },
+  { dim:'process', text:'We have a clear deal origination and screening process to evaluate targets efficiently.', type:'likert' },
+  { dim:'process', text:'We understand the typical deal timeline and can commit senior attention for 6–12 months.', type:'likert' },
+  { dim:'process', text:'What is your current M&A process maturity?', type:'choice', opts:[
+    {t:'Formal process — we\'ve done this multiple times', s:100},
+    {t:'Semi-formal — some experience, building process', s:70},
+    {t:'Ad hoc — reactive to opportunities', s:35},
+    {t:'No process — starting from scratch', s:10}
+  ]},
+];
+
+const Q_EXIT = [
+  // STRATEGIC
+  { dim:'strategic', text:'Our exit rationale is clearly defined and communicated to our board and key stakeholders.', type:'likert' },
+  { dim:'strategic', text:'We have a compelling equity story — a clear narrative of why a buyer should pay a premium for our business.', type:'likert' },
+  { dim:'strategic', text:'We have identified our likely acquirer universe (strategic buyers, PE, listed company, etc.).', type:'likert' },
+  { dim:'strategic', text:'What best describes your exit timeline?', type:'choice', opts:[
+    {t:'Actively in market — process launched', s:100},
+    {t:'Preparing — exit within 12 months', s:80},
+    {t:'Planning — exit in 1–3 years', s:55},
+    {t:'Considering — no fixed timeline', s:20}
+  ]},
+  // FINANCIAL
+  { dim:'financial', text:'We have 3 years of audited, clean financial statements with clear revenue recognition.', type:'likert' },
+  { dim:'financial', text:'Our EBITDA, revenue growth, and margins are strong and defensible under scrutiny.', type:'likert' },
+  { dim:'financial', text:'We have a financial model ready that supports our valuation expectation.', type:'likert' },
+  { dim:'financial', text:'How well do you understand your business\'s current valuation?', type:'choice', opts:[
+    {t:'Independent valuation completed in last 12 months', s:100},
+    {t:'Management estimate with comparable analysis', s:70},
+    {t:'Rough idea based on industry multiples', s:40},
+    {t:'No valuation work done yet', s:10}
+  ]},
+  // LEGAL
+  { dim:'legal', text:'Our cap table is clean, with no disputed ownership, convertible instruments, or messy options.', type:'likert' },
+  { dim:'legal', text:'All IP (patents, trademarks, proprietary technology) is properly owned and protected by the company.', type:'likert' },
+  { dim:'legal', text:'There are no material pending litigations, regulatory issues, or undisclosed liabilities.', type:'likert' },
+  { dim:'legal', text:'How prepared is your data room?', type:'choice', opts:[
+    {t:'Full VDR ready with all key documents indexed', s:100},
+    {t:'Most core documents organised', s:70},
+    {t:'Partially prepared — significant gaps remain', s:35},
+    {t:'Not started', s:5}
+  ]},
+  // PEOPLE
+  { dim:'people', text:'Our management team is strong and would be attractive to a buyer — not dependent on founders.', type:'likert' },
+  { dim:'people', text:'We have retention plans or earn-out structures in mind for key employees post-transaction.', type:'likert' },
+  { dim:'people', text:'Our company culture, values, and people practices are documented and demonstrate quality.', type:'likert' },
+  { dim:'people', text:'How dependent is the business on its founders or one key individual?', type:'choice', opts:[
+    {t:'Independent — strong management runs the business', s:100},
+    {t:'Low dependency — founder involved strategically', s:75},
+    {t:'Moderate — founder drives significant revenue/relationships', s:40},
+    {t:'High — business cannot function without the founder', s:10}
+  ]},
+  // OPS
+  { dim:'ops', text:'Our operations are documented, repeatable, and can be handed over to new ownership without disruption.', type:'likert' },
+  { dim:'ops', text:'Our customer base is diversified — no single customer represents more than 20% of revenue.', type:'likert' },
+  { dim:'ops', text:'We have strong recurring revenue, long-term contracts, or other defensible revenue characteristics.', type:'likert' },
+  { dim:'ops', text:'How would you rate your business\'s operational quality?', type:'choice', opts:[
+    {t:'Excellent — scalable, documented, technology-enabled', s:100},
+    {t:'Good — mostly systematised with minor dependencies', s:75},
+    {t:'Fair — works but relies on tribal knowledge', s:40},
+    {t:'Weak — highly people-dependent and informal', s:10}
+  ]},
+  // PROCESS
+  { dim:'process', text:'We have engaged (or shortlisted) investment bankers or M&A advisors to run the process.', type:'likert' },
+  { dim:'process', text:'Our board and shareholders are aligned on exit terms, minimum price, and deal structure preferences.', type:'likert' },
+  { dim:'process', text:'We understand how a sale process works and are prepared for 6–12 months of intensive engagement.', type:'likert' },
+  { dim:'process', text:'How aligned are your shareholders on the exit?', type:'choice', opts:[
+    {t:'Fully aligned — all shareholders want to sell', s:100},
+    {t:'Mostly aligned — minor differences to resolve', s:75},
+    {t:'Partially aligned — some shareholders need convincing', s:35},
+    {t:'Significant disagreement among shareholders', s:5}
+  ]},
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let questions = [];
+let currentQIdx = 0;
+
+function setPath(p) {
+  PATH = p;
+  showScreen('s-profile');
+}
+
+function startSurvey() {
+  profile = {
+    company: document.getElementById('p-company').value || 'Your Company',
+    industry: document.getElementById('p-industry').value || 'N/A',
+    revenue: document.getElementById('p-revenue').value || 'N/A',
+    stage: document.getElementById('p-stage').value || 'N/A',
+    name: document.getElementById('p-name').value || '',
+    role: document.getElementById('p-role').value || '',
+    email: document.getElementById('p-email').value || '',
+  };
+  questions = PATH === 'acquirer' ? Q_ACQUIRER : Q_EXIT;
+  answers = {};
+  currentQIdx = 0;
+  showScreen('s-survey');
+  renderQ();
+}
+
+// ══════════════════════════════════════════════════════
+//  SURVEY RENDER
+// ══════════════════════════════════════════════════════
+function renderQ() {
+  const q = questions[currentQIdx];
+  const total = questions.length;
+  const pct = Math.round((currentQIdx / total) * 100);
+  const sectionIdx = Math.floor(currentQIdx / 4);
+  const dim = DIMENSIONS[sectionIdx];
+
+  document.getElementById('prog-label').textContent = `Section ${sectionIdx+1} of 6 — ${dim.label}`;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = `${pct}%`;
+  document.getElementById('section-badge').innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:${dim.color};display:inline-block;"></span>&nbsp;${dim.label}`;
+  document.getElementById('q-title').innerHTML = `${q.text}${q.sub?`<div class="q-subtitle">${q.sub}</div>`:''}`;
+
+  const body = document.getElementById('q-body');
+  const key = `${sectionIdx}_${currentQIdx%4}`;
+  const saved = answers[key];
+
+  if(q.type === 'likert') {
+    const labels = ['Strongly Disagree','Disagree','Neutral','Agree','Strongly Agree'];
+    body.innerHTML = `
+      <div class="likert-wrap">
+        <div class="likert-labels"><span>Strongly<br>Disagree</span><span style="text-align:right">Strongly<br>Agree</span></div>
+        <div class="likert-row">
+          ${[1,2,3,4,5].map(v=>`<button class="likert-btn ${saved===v?'sel':''}" onclick="selectLikert(${v},this)" title="${labels[v-1]}">${v}</button>`).join('')}
+        </div>
+      </div>`;
+  } else {
+    body.innerHTML = `<div class="choice-list">${q.opts.map((o,i)=>`
+      <button class="choice-btn ${saved===i?'sel':''}" onclick="selectChoice(${i},this)">
+        <span class="choice-letter">${['A','B','C','D'][i]}</span>
+        <span>${o.t}</span>
+      </button>`).join('')}</div>`;
+  }
+
+  document.getElementById('q-prev').style.visibility = currentQIdx > 0 ? 'visible' : 'hidden';
+  document.getElementById('q-next-label').textContent = currentQIdx === total-1 ? 'Generate Report' : 'Next';
+  document.getElementById('q-next').disabled = saved === undefined;
+}
+
+function selectLikert(val, btn) {
+  document.querySelectorAll('.likert-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const key = `${Math.floor(currentQIdx/4)}_${currentQIdx%4}`;
+  answers[key] = val;
+  document.getElementById('q-next').disabled = false;
+}
+
+function selectChoice(idx, btn) {
+  document.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const key = `${Math.floor(currentQIdx/4)}_${currentQIdx%4}`;
+  answers[key] = idx;
+  document.getElementById('q-next').disabled = false;
+}
+
+function nextQ() {
+  if(currentQIdx < questions.length-1){
+    currentQIdx++;
+    renderQ();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    computeScores();
+    renderReport();
+  }
+}
+
+function prevQ() {
+  if(currentQIdx > 0){ currentQIdx--; renderQ(); }
+}
+
+// ══════════════════════════════════════════════════════
+//  SCORING
+// ══════════════════════════════════════════════════════
+function computeScores() {
+  const dimKeys = ['strategic','financial','legal','people','ops','process'];
+  dimScores = {};
+  dimKeys.forEach((dk, si) => {
+    let total = 0;
+    for(let qi=0; qi<4; qi++){
+      const key = `${si}_${qi}`;
+      const q = questions[si*4+qi];
+      const val = answers[key];
+      if(val === undefined){ total += 50; continue; }
+      if(q.type === 'likert'){
+        total += (val/5)*100;
+      } else {
+        total += q.opts[val].s;
+      }
+    }
+    dimScores[dk] = Math.round(total/4);
+  });
+}
+
+function overallScore() {
+  const vals = Object.values(dimScores);
+  return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+}
+
+function getVerdict(score) {
+  if(score>=80) return { label: PATH==='acquirer'?'Deal-Ready Acquirer':'Exit-Ready', color:'#27ae60', timeline: PATH==='acquirer'?'0–6 months':'0–6 months to close' };
+  if(score>=65) return { label: PATH==='acquirer'?'Nearly Ready':'Substantially Ready', color:'#c8a96e', timeline: PATH==='acquirer'?'6–12 months':'6–12 months prep recommended' };
+  if(score>=45) return { label: PATH==='acquirer'?'Preparation Required':'Preparation Required', color:'#e67e22', timeline: PATH==='acquirer'?'12–24 months':'12–24 months to optimal readiness' };
+  return { label: 'Early Stage — Significant Work Ahead', color:'#c0392b', timeline: '24+ months to readiness' };
+}
+
+// ══════════════════════════════════════════════════════
+//  REPORT RENDER
+// ══════════════════════════════════════════════════════
+function renderReport() {
+  showScreen('s-report');
+  const score = overallScore();
+  const v = getVerdict(score);
+  const rpt = document.getElementById('s-report');
+  const path = PATH === 'acquirer' ? 'Acquirer' : 'Exit / Sell-Side';
+  const dateStr = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+  // Build dimension bar HTML
+  const dimBars = DIMENSIONS.map(d=>{
+    const s = dimScores[d.key]||0;
+    const color = s>=75?'#27ae60':s>=50?'#c8a96e':s>=30?'#e67e22':'#c0392b';
+    return `<div class="dim-row">
+      <div class="dim-name">${d.label}</div>
+      <div class="dim-track"><div class="dim-fill" style="width:${s}%;background:${color};"></div></div>
+      <div class="dim-score-label" style="color:${color};">${s}/100</div>
+    </div>`;
+  }).join('');
+
+  // Risk flags
+  const risks = generateRisks();
+  const riskHTML = risks.map(r=>`
+    <div class="risk-card ${r.level}">
+      <div class="risk-icon">${r.icon}</div>
+      <div>
+        <span class="risk-badge ${r.level}">${r.level.toUpperCase()} RISK</span>
+        <div class="risk-title">${r.title}</div>
+        <div class="risk-desc">${r.desc}</div>
+      </div>
+    </div>`).join('');
+
+  // Recommendations
+  const recs = generateRecs();
+  const recsHTML = recs.map((r,i)=>`
+    <div class="rec-item">
+      <div class="rec-num">0${i+1}</div>
+      <div class="rec-text"><strong>${r.title}</strong>${r.desc}</div>
+    </div>`).join('');
+
+  rpt.innerHTML = `
+    <div class="report-header">
+      <div class="rh-left">
+        <div class="report-eyebrow">M&A Readiness &amp; Risk Assessment — ${path}</div>
+        <div class="report-company">${profile.company}</div>
+        <div class="report-meta">${profile.industry} · ${profile.revenue} · ${profile.stage} · Generated ${dateStr}</div>
+      </div>
+      <div class="rh-right">
+        <div class="score-dial">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="${v.color}" stroke-width="10"
+              stroke-dasharray="${2*Math.PI*42}" stroke-dashoffset="${2*Math.PI*42*(1-score/100)}"
+              stroke-linecap="round" transform="rotate(-90 50 50)"/>
+          </svg>
+          <div class="score-num"><span class="score-big">${score}</span><span class="score-denom">/100</span></div>
+        </div>
+        <div class="score-label">Overall Readiness</div>
+        <div class="readiness-verdict" style="color:${v.color};">${v.label}</div>
+      </div>
+    </div>
+
+    <div class="dims-section">
+      <div class="dims-title">Readiness by Dimension</div>
+      ${dimBars}
+    </div>
+
+    <div class="radar-section">
+      <canvas class="radar-canvas" id="radar-canvas" width="240" height="240"></canvas>
+      <div class="radar-legend">
+        <div class="radar-legend-title">Dimension Breakdown</div>
+        ${DIMENSIONS.map(d=>{
+          const s = dimScores[d.key]||0;
+          const grade = s>=80?'Strong':s>=60?'Good':s>=40?'Developing':'Needs Work';
+          return `<div class="legend-item">
+            <div class="legend-dot" style="background:${d.color};"></div>
+            <div class="legend-text"><strong>${d.label}</strong>${grade} — ${s}/100</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <div class="verdict-left">
+        <div class="verdict-label">Overall Assessment</div>
+        <div class="verdict-text">${generateVerdictText(score)}</div>
+      </div>
+      <div class="verdict-right">
+        <div class="verdict-timeline-label">Recommended Timeline</div>
+        <div class="verdict-timeline">${v.timeline}</div>
+        <div class="verdict-note">${generateTimelineNote(score)}</div>
+      </div>
+    </div>
+
+    <div class="risks-section">
+      <div class="dims-title" style="margin-bottom:16px;">Risk Flags &amp; Watch Areas</div>
+      <div class="risk-cards">${riskHTML}</div>
+    </div>
+
+    <div class="recs-section">
+      <div class="dims-title" style="margin-bottom:16px;">Priority Recommendations</div>
+      <div class="rec-list">${recsHTML}</div>
+    </div>
+
+    <div class="action-bar">
+      <span class="action-bar-label">Your report:</span>
+      <button class="act-btn primary" onclick="downloadPDF()"><span class="ai">⬇</span> Download PDF</button>
+      <button class="act-btn" onclick="openShareModal()"><span class="ai">📤</span> Share Report</button>
+      <button class="act-btn" onclick="copyLink()"><span class="ai">🔗</span> Copy Link</button>
+      <button class="act-btn" onclick="showScreen('s-home');currentQIdx=0;" style="margin-left:auto;"><span class="ai">↺</span> Retake</button>
+    </div>
+  `;
+
+  // Populate share card
+  document.getElementById('sc-score-num').textContent = score;
+  document.getElementById('sc-company').textContent = profile.company;
+  document.getElementById('sc-verdict').textContent = v.label;
+  renderShareBars();
+
+  // Draw radar after DOM ready
+  setTimeout(drawRadar, 100);
+}
+
+function drawRadar() {
+  const canvas = document.getElementById('radar-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=240,H=240,cx=W/2,cy=H/2,R=90,sides=6;
+  ctx.clearRect(0,0,W,H);
+
+  // Grid rings
+  [0.2,0.4,0.6,0.8,1].forEach(f=>{
+    ctx.beginPath();
+    for(let i=0;i<sides;i++){
+      const a=((i/sides)*2*Math.PI)-Math.PI/2;
+      const x=cx+R*f*Math.cos(a),y=cy+R*f*Math.sin(a);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  });
+
+  // Spokes
+  for(let i=0;i<sides;i++){
+    const a=((i/sides)*2*Math.PI)-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));
+    ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // Data polygon
+  const keys=['strategic','financial','legal','people','ops','process'];
+  ctx.beginPath();
+  keys.forEach((k,i)=>{
+    const a=((i/sides)*2*Math.PI)-Math.PI/2;
+    const f=(dimScores[k]||0)/100;
+    const x=cx+R*f*Math.cos(a),y=cy+R*f*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle='rgba(200,169,110,0.15)';ctx.fill();
+  ctx.strokeStyle='rgba(200,169,110,0.8)';ctx.lineWidth=2;ctx.stroke();
+
+  // Dots + labels
+  keys.forEach((k,i)=>{
+    const a=((i/sides)*2*Math.PI)-Math.PI/2;
+    const f=(dimScores[k]||0)/100;
+    const x=cx+R*f*Math.cos(a),y=cy+R*f*Math.sin(a);
+    ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);
+    ctx.fillStyle='#c8a96e';ctx.fill();
+
+    // Label
+    const lx=cx+(R+18)*Math.cos(a),ly=cy+(R+18)*Math.sin(a);
+    ctx.font='8px IBM Plex Mono';ctx.fillStyle='rgba(255,255,255,0.5)';ctx.textAlign='center';ctx.textBaseline='middle';
+    const shortLabels=['Strategic','Financial','Legal','People','Ops','Process'];
+    ctx.fillText(shortLabels[i],lx,ly);
+  });
+}
+
+function renderShareBars() {
+  const wrap = document.getElementById('sc-bars');
+  const keys=['strategic','financial','legal','people','ops','process'];
+  const h=60;
+  wrap.innerHTML = keys.map((k,i)=>{
+    const s=dimScores[k]||0;
+    const fh=Math.max(4,Math.round((s/100)*h));
+    const d=DIMENSIONS[i];
+    return `<div class="sc-bar-wrap">
+      <div class="sc-bar" style="height:${h}px;">
+        <div class="sc-bar-fill" style="height:${fh}px;background:${d.color};"></div>
+      </div>
+      <div class="sc-bar-lbl">${['Str','Fin','Leg','Ppl','Ops','Prc'][i]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  RISK & RECOMMENDATION GENERATORS
+// ══════════════════════════════════════════════════════
+function generateRisks() {
+  const risks = [];
+  const isAcq = PATH==='acquirer';
+  const low = Object.entries(dimScores).filter(([k,v])=>v<50).sort((a,b)=>a[1]-b[1]);
+  const mid = Object.entries(dimScores).filter(([k,v])=>v>=50&&v<70);
+
+  const riskMap = {
+    strategic:{ icon:'🎯', title:isAcq?'Strategic Ambiguity':'Narrative Weakness',
+      desc:isAcq?'Unclear acquisition criteria risk wasted effort on misaligned targets and misaligned board expectations.':'A weak equity story reduces buyer appetite and suppresses valuation multiples.' },
+    financial:{ icon:'💰', title:isAcq?'Financing Gap':'Financial Quality Risk',
+      desc:isAcq?'Unclear financing creates execution uncertainty and undermines credibility with target companies.':'Non-audited or complex financials are among the top deal-killers during buyer due diligence.' },
+    legal:{ icon:'⚖️', title:isAcq?'Legal Exposure':'Cap Table / IP Risk',
+      desc:isAcq?'Inadequate legal preparation increases deal costs and risk of post-close surprises.':'Messy ownership, disputed IP, or undisclosed liabilities will derail or discount any transaction.' },
+    people:{ icon:'👥', title:isAcq?'Integration Risk':'Key Person Dependency',
+      desc:isAcq?'Without integration capability, even well-priced deals destroy value post-close.':'Heavy founder dependency is a significant valuation discount factor for most buyers.' },
+    ops:{ icon:'⚙️', title:isAcq?'Bandwidth Constraint':'Operational Fragility',
+      desc:isAcq?'Management bandwidth is finite — running a deal alongside strained operations risks both failing.':'Undocumented, people-dependent operations are high-risk to new ownership and raise due diligence flags.' },
+    process:{ icon:'📋', title:isAcq?'Process Immaturity':'Shareholder Misalignment',
+      desc:isAcq?'Without a formal deal process, quality opportunities are missed or executed poorly.':'Unaligned shareholders can collapse a transaction at the worst possible moment — after significant investment.' },
+  };
+
+  low.slice(0,3).forEach(([k])=>{
+    if(riskMap[k]) risks.push({...riskMap[k],level:'high'});
+  });
+  mid.slice(0,3).forEach(([k])=>{
+    if(riskMap[k]) risks.push({...riskMap[k],level:'med'});
+  });
+
+  const high = Object.entries(dimScores).filter(([k,v])=>v>=70);
+  high.slice(0,Math.max(1,4-risks.length)).forEach(([k])=>{
+    if(riskMap[k]) risks.push({...riskMap[k],level:'low',title:`✓ ${riskMap[k].title.replace('Risk','Strength').replace('Risk','Strength')}`,desc:'This dimension is a genuine strength — protect and build on it through the transaction.'});
+  });
+
+  return risks.slice(0,6);
+}
+
+function generateRecs() {
+  const isAcq = PATH==='acquirer';
+  const sorted = Object.entries(dimScores).sort((a,b)=>a[1]-b[1]);
+  const weakest = sorted.slice(0,4).map(([k])=>k);
+
+  const recMap = {
+    strategic:{
+      title:isAcq?'Define and Document Your M&A Criteria':'Sharpen Your Equity Story',
+      desc:isAcq?' — Create a one-page target criteria document: sector, size, geography, strategic rationale. Align your board formally before approaching any target.'
+        :' — Draft a compelling 3-page information memorandum teaser. Articulate why a buyer should pay premium now, not in 2 years.'
+    },
+    financial:{
+      title:isAcq?'Secure and Formalise Your Acquisition Financing':'Commission an Independent Valuation',
+      desc:isAcq?' — Engage your bank or debt advisor now. Knowing your financial capacity sharpens your target list and speeds execution when opportunity arises.'
+        :' — Get an independent FDD-quality valuation. This anchors your price expectation and gives buyers confidence in the numbers.'
+    },
+    legal:{
+      title:isAcq?'Engage M&A Legal Counsel & Prepare Your DD Framework':'Clean Up the Cap Table & IP Registry',
+      desc:isAcq?' — Brief an experienced M&A lawyer. Build a due diligence checklist tailored to your target sector so you can move fast when a target is identified.'
+        :' — Resolve any option, warrant, or shareholder agreement ambiguities now. Register all IP formally. This is non-negotiable for institutional buyers.'
+    },
+    people:{
+      title:isAcq?'Build or Hire Integration Capability':'Develop a Management Succession Plan',
+      desc:isAcq?' — Document an integration playbook: Day 1 priorities, 100-day plan template, cultural integration approach. Consider hiring an Integration Director.'
+        :' — Demonstrate the business runs without you. Document decision rights, promote internal talent, and create a clear 12-month transition plan.'
+    },
+    ops:{
+      title:isAcq?'Free Up Management Bandwidth Before Dealmaking':'Document and Systematise Operations',
+      desc:isAcq?' — M&A processes consume 30–50% of senior management time. Identify what to delegate, automate, or deprioritize before launching a deal process.'
+        :' — Every undocumented process is a buyer risk. Spend 3 months documenting your top 20 processes, KPIs, and operational metrics.'
+    },
+    process:{
+      title:isAcq?'Appoint an M&A Advisor or Build Corporate Development':'Align Shareholders Formally Before Going to Market',
+      desc:isAcq?' — Even with internal capability, an external advisor brings deal flow, process discipline, and negotiation credibility. Shortlist 3 firms now.'
+        :' — Hold a formal shareholder alignment session. Document price expectations, deal structure preferences, and non-negotiables in writing before engaging buyers.'
+    },
+  };
+
+  return weakest.map(k=>recMap[k]).filter(Boolean).slice(0,4);
+}
+
+function generateVerdictText(score) {
+  const co = profile.company;
+  if(score>=80) return PATH==='acquirer'
+    ? `${co} demonstrates strong M&A readiness across all six dimensions. Your financial preparation, strategic clarity, and process maturity position you to execute a transaction with confidence.`
+    : `${co} is well-positioned for a successful exit. Your financial quality, clean structure, and operational maturity will attract strong buyer interest and support a premium valuation.`;
+  if(score>=65) return PATH==='acquirer'
+    ? `${co} has solid foundations for M&A but has identifiable gaps that, if unaddressed, could slow deal execution or create post-close complications. A structured 6–12 month preparation programme is recommended.`
+    : `${co} is on the right path toward exit readiness but has specific areas requiring attention before going to market. Addressing these proactively will protect your valuation and deal certainty.`;
+  if(score>=45) return PATH==='acquirer'
+    ? `${co} has meaningful M&A ambitions but faces structural gaps in readiness that will impair deal quality or integration outcomes. A focused 12–24 month preparation programme should precede any active deal pursuit.`
+    : `${co} has significant preparation work ahead before an exit will yield optimal value. We recommend a structured readiness programme before engaging potential buyers.`;
+  return PATH==='acquirer'
+    ? `${co} is at an early stage of M&A readiness. Foundational work across strategy, finance, and process must be completed before effective deal pursuit can begin.`
+    : `${co} would benefit significantly from a comprehensive exit readiness programme before approaching the market. Proceeding without preparation risks value destruction and deal failure.`;
+}
+
+function generateTimelineNote(score) {
+  if(score>=80) return 'Your readiness profile supports near-term transaction activity. Maintain momentum and focus on deal origination.';
+  if(score>=65) return 'Targeted improvements across 2–3 dimensions will meaningfully accelerate your timeline and improve deal quality.';
+  if(score>=45) return 'Use this period to systematically address each weakness dimension. Consider engaging an M&A advisor to structure your readiness programme.';
+  return 'A structured readiness programme with external advisory support is strongly recommended before entering any M&A process.';
+}
+
+// ══════════════════════════════════════════════════════
+//  PDF DOWNLOAD
+// ══════════════════════════════════════════════════════
+function downloadPDF() {
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,M=16;
+  const score=overallScore();
+  const v=getVerdict(score);
+  const dateStr=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const isAcq=PATH==='acquirer';
+
+  // ── BG
+  doc.setFillColor(13,14,18);
+  doc.rect(0,0,W,297,'F');
+
+  // ── GOLD HEADER BAR
+  doc.setFillColor(200,169,110);
+  doc.rect(0,0,W,14,'F');
+  doc.setTextColor(13,14,18);
+  doc.setFontSize(7.5);doc.setFont('helvetica','bold');
+  doc.text('M&A READINESS & RISK ASSESSMENT',M,9);
+  doc.text(dateStr,W-M,9,{align:'right'});
+
+  // ── COMPANY NAME
+  doc.setTextColor(232,228,220);
+  doc.setFontSize(24);doc.setFont('helvetica','bold');
+  doc.text(profile.company,M,28);
+  doc.setTextColor(200,169,110);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text(`${isAcq?'ACQUIRER':'SELL-SIDE'} ASSESSMENT  ·  ${profile.industry}  ·  ${profile.revenue}`,M,35);
+
+  // ── SCORE BOX
+  doc.setFillColor(26,29,39);
+  doc.rect(W-M-52,18,52,26,'F');
+  doc.setTextColor(200,169,110);
+  doc.setFontSize(28);doc.setFont('helvetica','bold');
+  doc.text(`${score}`,W-M-26,32,{align:'center'});
+  doc.setFontSize(7);doc.setFont('helvetica','normal');
+  doc.text('/100 READINESS SCORE',W-M-26,38,{align:'center'});
+  doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text(v.label.toUpperCase(),W-M-26,43,{align:'center'});
+
+  // ── SEPARATOR
+  doc.setDrawColor(200,169,110);doc.setLineWidth(0.5);doc.line(M,48,W-M,48);
+
+  // ── VERDICT TEXT
+  doc.setTextColor(170,165,160);
+  doc.setFontSize(8.5);doc.setFont('helvetica','italic');
+  const vLines=doc.splitTextToSize(generateVerdictText(score),W-M*2);
+  doc.text(vLines,M,55);
+
+  let y=55+vLines.length*4.5+8;
+
+  // ── DIMENSION BARS
+  doc.setTextColor(200,169,110);
+  doc.setFontSize(10);doc.setFont('helvetica','bold');
+  doc.text('READINESS BY DIMENSION',M,y);y+=6;
+  doc.setLineWidth(0.3);doc.line(M,y,W-M,y);y+=6;
+
+  const bW=(W-M*2-6)/2;
+  DIMENSIONS.forEach((d,i)=>{
+    const s=dimScores[d.key]||0;
+    const color=s>=75?[39,174,96]:s>=50?[200,169,110]:s>=30?[230,126,34]:[192,57,43];
+    const col=i%2===0?M:M+bW+6;
+    if(i%2===0&&i>0) y+=14;
+
+    doc.setFillColor(26,29,39);doc.rect(col,y,bW,10,'F');
+    doc.setFillColor(...color);doc.rect(col,y,bW*(s/100),10,'F');
+
+    doc.setTextColor(232,228,220);doc.setFontSize(7.5);doc.setFont('helvetica','bold');
+    doc.text(d.label,col+3,y+6);
+    doc.setTextColor(232,228,220);doc.setFontSize(7.5);
+    doc.text(`${s}/100`,col+bW-2,y+6,{align:'right'});
+  });
+  y+=20;
+
+  // ── RISKS
+  doc.setTextColor(200,169,110);
+  doc.setFontSize(10);doc.setFont('helvetica','bold');
+  doc.text('RISK FLAGS & WATCH AREAS',M,y);y+=6;
+  doc.setLineWidth(0.3);doc.line(M,y,W-M,y);y+=6;
+
+  const risks=generateRisks().slice(0,4);
+  const rW=(W-M*2-6)/2;
+  risks.forEach((r,i)=>{
+    const col=i%2===0?M:M+rW+6;
+    if(i%2===0&&i>0) y+=22;
+    const bc=r.level==='high'?[192,57,43]:r.level==='med'?[230,126,34]:[39,174,96];
+    doc.setFillColor(26,29,39);doc.rect(col,y,rW,20,'F');
+    doc.setFillColor(...bc);doc.rect(col,y,3,20,'F');
+    doc.setTextColor(232,228,220);doc.setFontSize(8);doc.setFont('helvetica','bold');
+    doc.text(r.title,col+6,y+7);
+    doc.setTextColor(120,115,110);doc.setFontSize(7);doc.setFont('helvetica','normal');
+    const dlines=doc.splitTextToSize(r.desc,rW-10);
+    doc.text(dlines.slice(0,2),col+6,y+13);
+  });
+  y+=28;
+
+  // ── RECOMMENDATIONS
+  doc.setTextColor(200,169,110);
+  doc.setFontSize(10);doc.setFont('helvetica','bold');
+  doc.text('PRIORITY RECOMMENDATIONS',M,y);y+=6;
+  doc.setLineWidth(0.3);doc.line(M,y,W-M,y);y+=6;
+
+  const recs=generateRecs().slice(0,3);
+  recs.forEach((r,i)=>{
+    doc.setFillColor(26,29,39);doc.rect(M,y,(W-M*2),16,'F');
+    doc.setTextColor(200,169,110);doc.setFontSize(14);doc.setFont('helvetica','bold');
+    doc.text(`0${i+1}`,M+4,y+11);
+    doc.setTextColor(232,228,220);doc.setFontSize(8.5);doc.setFont('helvetica','bold');
+    doc.text(r.title,M+16,y+7);
+    doc.setTextColor(120,115,110);doc.setFontSize(7);doc.setFont('helvetica','normal');
+    const rlines=doc.splitTextToSize(r.desc,W-M*2-20);
+    doc.text(rlines.slice(0,1),M+16,y+13);
+    y+=19;
+  });
+
+  // ── TIMELINE BOX
+  doc.setFillColor(26,29,39);doc.rect(M,y,W-M*2,20,'F');
+  doc.setDrawColor(200,169,110);doc.setLineWidth(0.5);doc.rect(M,y,W-M*2,20,'D');
+  doc.setTextColor(122,113,105);doc.setFontSize(7);doc.setFont('helvetica','bold');
+  doc.text('RECOMMENDED TIMELINE',M+8,y+7);
+  doc.setTextColor(200,169,110);doc.setFontSize(12);doc.setFont('helvetica','bold');
+  doc.text(v.timeline,M+8,y+15);
+  doc.setTextColor(122,113,105);doc.setFontSize(7);doc.setFont('helvetica','normal');
+  const tnote=doc.splitTextToSize(generateTimelineNote(score),(W-M*2)/2-10);
+  doc.text(tnote,W/2,y+7);
+  y+=26;
+
+  // ── FOOTER
+  doc.setFillColor(200,169,110);doc.rect(0,285,W,12,'F');
+  doc.setTextColor(13,14,18);doc.setFontSize(7);doc.setFont('helvetica','bold');
+  doc.text(`M&A READINESS INDEX  ·  ${profile.company}  ·  CONFIDENTIAL`,M,292);
+  doc.text('ma-readiness-index.com',W-M,292,{align:'right'});
+
+  doc.save(`MA-Readiness-${profile.company.replace(/\s+/g,'-')}.pdf`);
+  showToast('PDF report downloaded!');
+}
+
+// ══════════════════════════════════════════════════════
+//  SHARE
+// ══════════════════════════════════════════════════════
+function openShareModal(){ document.getElementById('share-modal').classList.remove('hide'); }
+function closeModal(){ document.getElementById('share-modal').classList.add('hide'); }
+
+function shareLinkedIn(){
+  const score=overallScore();
+  const v=getVerdict(score);
+  const text=encodeURIComponent(`📊 ${profile.company}'s M&A Readiness Score: ${score}/100 — "${v.label}"\n\nWe just completed the M&A Readiness & Risk Assessment. It evaluates 6 dimensions: Strategic Clarity, Financial Readiness, Legal Compliance, People & Culture, Operational Maturity, and Process Readiness.\n\nIs your company ready for M&A? Take the free 5-minute diagnostic → ${QUIZ_URL}`);
+  window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(QUIZ_URL)}&summary=${text}`,'_blank');
+}
+function shareTwitter(){
+  const score=overallScore();
+  const text=encodeURIComponent(`Our M&A Readiness Score: ${score}/100 📊\n\nJust completed the M&A Readiness & Risk Assessment — it covers strategy, finance, legal, people, ops, and process readiness.\n\nFind out if YOUR company is ready → ${QUIZ_URL}\n#MandA #CorporateDevelopment #PrivateEquity`);
+  window.open(`https://twitter.com/intent/tweet?text=${text}`,'_blank');
+}
+function shareFacebook(){
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(QUIZ_URL)}`,'_blank');
+}
+function copyShareText(){
+  const score=overallScore();
+  const v=getVerdict(score);
+  const text=`📊 ${profile.company} — M&A Readiness Score: ${score}/100\n"${v.label}"\n\n6 Dimensions Assessed:\n✅ Strategic Clarity: ${dimScores.strategic}/100\n✅ Financial Readiness: ${dimScores.financial}/100\n✅ Legal & Compliance: ${dimScores.legal}/100\n✅ People & Culture: ${dimScores.people}/100\n✅ Operational Maturity: ${dimScores.ops}/100\n✅ Process & Integration: ${dimScores.process}/100\n\nTake the free M&A Readiness Assessment → ${QUIZ_URL}`;
+  navigator.clipboard.writeText(text).then(()=>showToast('Report summary copied to clipboard!')).catch(()=>showToast('Copy failed'));
+}
+function copyLink(){
+  navigator.clipboard.writeText(QUIZ_URL).then(()=>showToast('Link copied!')).catch(()=>showToast('Copy failed'));
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3200);
+}
+</script>
+</body>
+</html>
